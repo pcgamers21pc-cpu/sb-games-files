@@ -1,0 +1,11 @@
+{
+  "games": [
+    {
+      "title": "SB_Sky war-2",
+      "category": "Action",
+      "version": "1.0",
+      "description": "A short description of your game.",
+      "play": "SB Sky War2(1).html"
+    }
+  ]
+}
