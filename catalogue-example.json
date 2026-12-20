@@ -1,0 +1,11 @@
+{
+  "games": [
+    {
+      "title": "My HTML5 Game",
+      "category": "Action",
+      "version": "1.0",
+      "description": "A short description of your game.",
+      "play": "games/my-game/index.html"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SB GAMES - Play HTML5 games online and discover downloadable games.">
+  <title>SB GAMES</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0c10;--panel:#171a21;--red:#e50914;--muted:#aeb4c0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+    header{padding:22px 5%;background:#111319;border-bottom:1px solid #292d36}
+    header strong{font-size:25px;letter-spacing:1px}header span{color:var(--red)}
+    main{max-width:1100px;margin:auto;padding:24px 16px}
+    .intro,.game-card,.ad-box{background:var(--panel);border:1px solid #2b303a;border-radius:14px;padding:18px;margin-bottom:18px}
+    .intro h1{margin-top:0}.muted{color:var(--muted);line-height:1.6}
+    .ad-box{text-align:center;min-height:115px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+    .ad-label{font-size:11px;color:var(--muted);letter-spacing:1px}
+    .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+    .game-card h3{margin:0 0 8px}.tag{font-size:12px;color:#ff7379}
+    button,a.btn{display:inline-block;border:0;border-radius:9px;background:var(--red);color:#fff;padding:11px 16px;text-decoration:none;font-weight:bold;cursor:pointer}
+    button.secondary,a.secondary{background:#303642}
+    #player{display:none;background:#000;border:1px solid #343a46;border-radius:14px;padding:10px;margin-top:18px}
+    #player iframe{width:100%;height:min(72vh,700px);border:0;background:#111;border-radius:8px}
+    .notice{font-size:13px;color:var(--muted)}
+    footer{text-align:center;color:var(--muted);padding:28px}
+  </style>
+
+  <!-- AdSense: publisher account must approve this site before ads can serve. -->
+  <script async
+    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1724025577957906"
+    crossorigin="anonymous"></script>
+</head>
+<body>
+<header><strong><span>SB</span> GAMES</strong></header>
+<main>
+  <section class="intro">
+    <h1>Play. Discover. Download.</h1>
+    <p class="muted">HTML5 গেম সরাসরি ওয়েবসাইটে খেলুন। Android ও PC গেমের ডাউনলোড তথ্যও এখানে পাওয়া যাবে।</p>
+  </section>
+
+  <!-- Ad placement: visible on the game library page. Do not make users click ads to access games. -->
+  <section class="ad-box" aria-label="Advertisement">
+    <div class="ad-label">ADVERTISEMENT</div>
+    <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-1724025577957906"
+      data-ad-slot="5092169137"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </section>
+
+  <h2>Game Library</h2>
+  <div id="games" class="games"></div>
+  <p class="notice">নোট: বিজ্ঞাপন প্রদর্শন AdSense-এর অনুমোদন, সাইটের নীতি-সম্মতি এবং বিজ্ঞাপন উপলভ্যতার ওপর নির্ভরশীল। বিজ্ঞাপনে ক্লিক করতে কাউকে উৎসাহিত করা যাবে না।</p>
+
+  <section id="player">
+    <h2 id="playingTitle">Game</h2>
+    <iframe id="gameFrame" title="HTML5 game" allowfullscreen></iframe>
+    <p><button class="secondary" onclick="closeGame()">গেম বন্ধ করুন</button></p>
+  </section>
+</main>
+<footer>© <span id="year"></span> SB GAMES</footer>
+
+<script>
+const games = [
+  // Add your own HTML5 games here. Example:
+  // {title:"My Game", category:"Action", version:"1.0", description:"Game description", play:"games/my-game/index.html"}
+];
+const container = document.getElementById("games");
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function renderGames(){
+  if(!games.length){
+    container.innerHTML = '<div class="game-card"><h3>এখনো কোনো গেম যোগ করা হয়নি</h3><p class="muted">নিজের HTML5 গেম games ফোল্ডারে রাখুন এবং index.html-এর games তালিকায় যোগ করুন।</p></div>';
+    return;
+  }
+  container.innerHTML = games.map((g,i)=>`
+    <article class="game-card">
+      <div class="tag">${escapeHtml(g.category||"Game")} · v${escapeHtml(g.version||"1.0")}</div>
+      <h3>${escapeHtml(g.title)}</h3>
+      <p class="muted">${escapeHtml(g.description||"")}</p>
+      <button onclick="playGame(${i})">Play Online</button>
+    </article>`).join("");
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function playGame(i){
+  const g=games[i];
+  if(!g || !g.play) return;
+  document.getElementById("playingTitle").textContent=g.title;
+  document.getElementById("gameFrame").src=g.play;
+  document.getElementById("player").style.display="block";
+  document.getElementById("player").scrollIntoView({behavior:"smooth"});
+}
+function closeGame(){
+  document.getElementById("gameFrame").src="about:blank";
+  document.getElementById("player").style.display="none";
+}
+renderGames();
+</script>
+</body>
+</html>
