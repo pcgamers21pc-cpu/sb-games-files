@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SB_Sky War-2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-shell: #060b14;
+      --panel-bg: rgba(10, 18, 32, 0.92);
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --crimson: #ef4444;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, #162846 0%, var(--bg-shell) 78%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .font-arcade {
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+    }
+
+    .arcade-frame {
+      background: linear-gradient(180deg, #0d1729 0%, #070d18 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+    }
+
+    .arcade-btn {
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.42) 100%), var(--btn-color, #d97706);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.58), 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: transform 0.08s ease, filter 0.14s ease, box-shadow 0.08s ease;
+    }
+    .arcade-btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.58), 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+    .arcade-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .logo-emblem {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 48%, #991b1b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #450a0a) drop-shadow(0 10px 22px rgba(245, 158, 11, 0.35));
+    }
+
+    .scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.12) 3px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      pointer-events: none;
+    }
+
+    .country-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.14s ease;
+    }
+    .country-card:hover {
+      border-color: rgba(251, 191, 36, 0.7);
+      background: rgba(30, 41, 59, 0.95);
+    }
+    .country-card.selected {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.28) 0%, rgba(15, 23, 42, 0.98) 100%);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.32);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.45); border-radius: 8px; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-1.5 sm:p-3">
+  <!-- Mobile-first vertical arcade frame -->
+  <div id="appShell" class="arcade-frame relative w-full max-w-[520px] h-full max-h-[940px] rounded-[22px] p-2 sm:p-3 flex flex-col">
+
+    <!-- CLEAN ARCADE TOP HUD -->
+    <header id="hudBar" class="glass-panel rounded-xl px-2.5 py-1.5 mb-2 flex items-center justify-between gap-2 z-20">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="bg-slate-900/95 border border-amber-500/40 rounded-lg px-2 py-0.5 min-w-[58px]">
+          <div id="hudScoreLabel" class="text-[9px] uppercase tracking-wider text-amber-400 font-bold leading-none">Score</div>
+          <div id="hudScore" class="font-arcade text-xs sm:text-sm font-bold text-white leading-tight">0</div>
+        </div>
+        <div class="bg-slate-900/95 border border-sky-500/40 rounded-lg px-2 py-0.5 min-w-[58px]">
+          <div id="hudSectorLabel" class="text-[9px] uppercase tracking-wider text-sky-400 font-bold leading-none">Sector</div>
+          <div id="hudSector" class="font-arcade text-xs sm:text-sm font-bold text-white leading-tight">∞ Ocean</div>
+        </div>
+      </div>
+
+      <!-- HP & Shield Bars -->
+      <div class="flex-1 min-w-[90px] max-w-[175px] flex flex-col gap-1">
+        <div class="flex items-center gap-1.5">
+          <span id="hudHpLabel" class="text-[9px] font-bold text-emerald-400 w-7 truncate">HP</span>
+          <div class="flex-1 h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="hudHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-150" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="hudShieldLabel" class="text-[9px] font-bold text-sky-400 w-7 truncate">SHD</span>
+          <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="hudShieldBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-150" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bomb, Audio, Pause, Exit -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="hudBombBtn" class="flex items-center gap-1 bg-rose-950/95 hover:bg-rose-900 border border-rose-500/60 rounded-lg px-2 py-1 text-xs font-arcade font-bold text-rose-200" title="Bomb">
+          <span>💣</span><span id="hudBombCount">3</span>
+        </button>
+        <button id="hudSoundBtn" class="p-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 border border-slate-600 text-xs" title="Audio">🔊</button>
+        <button id="hudPauseBtn" class="p-1.5 rounded-lg bg-slate-800/95 hover:bg-slate-700 border border-slate-600 text-xs font-bold" title="Pause">⏸</button>
+        <button id="hudExitBtn" class="px-2 py-1 rounded-lg bg-red-950/95 hover:bg-red-900 border border-red-500/60 text-[10px] font-bold text-red-200">EXIT</button>
+      </div>
+    </header>
+
+    <!-- LIVE RADAR CANVAS STAGE -->
+    <div class="relative flex-1 w-full min-h-0 rounded-[14px] overflow-hidden border border-slate-700/70">
+      <canvas id="gameCanvas"></canvas>
+      <div class="scanlines absolute inset-0 rounded-[14px]"></div>
+
+      <!-- Boss Warning Bar -->
+      <div id="bossBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md glass-panel border-rose-500/70 rounded-xl px-3 py-1.5 z-20 pointer-events-none">
+        <div class="flex items-center justify-between text-[11px] font-arcade font-bold mb-1">
+          <span id="bossBannerTitle" class="text-rose-400 animate-pulse">WARNING: BOSS</span>
+          <span id="bossBannerHpText" class="text-amber-300">100%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-rose-500/40">
+          <div id="bossBannerBar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 transition-all duration-100" style="width:100%"></div>
+        </div>
+      </div>
+
+      <!-- Toast Message -->
+      <div id="toastBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-arcade text-xs sm:text-sm font-bold tracking-wider shadow-xl z-30 pointer-events-none whitespace-nowrap"></div>
+
+      <!-- Virtual Arcade Controls (Bottom Corners during active flight) -->
+      <div id="touchControls" class="hidden absolute bottom-3 inset-x-3 flex items-end justify-between pointer-events-none z-20">
+        <button id="btnTouchFire" class="pointer-events-auto w-14 h-14 rounded-full bg-amber-500/25 hover:bg-amber-500/40 border-2 border-amber-300/70 backdrop-blur-sm flex items-center justify-center font-arcade text-xs font-bold text-amber-200 shadow-lg">
+          FIRE
+        </button>
+        <button id="btnTouchBomb" class="pointer-events-auto w-14 h-14 rounded-full bg-rose-600/30 hover:bg-rose-600/45 border-2 border-rose-400/80 backdrop-blur-sm flex items-center justify-center text-xl shadow-lg">
+          💣
+        </button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 1. MANDATORY 19-COUNTRY LANGUAGE SELECTOR (FIRST SCREEN)         -->
+      <!-- ================================================================ -->
+      <div id="countryScreen" class="absolute inset-0 bg-slate-950/96 backdrop-blur-md flex flex-col p-3 sm:p-4 z-40">
+        <div class="text-center mb-2.5">
+          <div class="text-[10px] uppercase tracking-[0.28em] text-sky-400 font-bold">SB_Sky War-2</div>
+          <h1 class="logo-emblem font-arcade text-2xl sm:text-4xl font-bold italic leading-tight">SB_SKY WAR-2</h1>
+          <h2 id="csHeading" class="font-arcade text-sm sm:text-lg font-bold text-amber-300 mt-0.5">SELECT YOUR COUNTRY</h2>
+          <p id="csSubheading" class="text-[11px] text-slate-300">Starts in English — pick a country to switch the interface language</p>
+        </div>
+
+        <div id="countryGrid" class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-1.5 overflow-y-auto pr-1 pb-2 min-h-0"></div>
+
+        <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div id="csSelectedPreview" class="flex items-center gap-2 text-xs text-slate-300 min-w-0">
+            <span class="text-xl">🌍</span>
+            <span class="truncate">English (Default)</span>
+          </div>
+          <button id="btnCountryContinue" class="arcade-btn px-5 py-2 rounded-xl font-arcade text-xs sm:text-sm font-bold text-white whitespace-nowrap" style="--btn-color:#059669;">
+            CONTINUE
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 2. MAIN MENU LAYERED OVER LIVE RADAR CANVAS                     -->
+      <!-- ================================================================ -->
+      <div id="menuScreen" class="hidden absolute inset-0 bg-slate-950/62 backdrop-blur-[2px] flex flex-col items-center justify-between p-4 sm:p-5 z-30 overflow-y-auto">
+        <div class="w-full flex items-center justify-between gap-2">
+          <button id="btnChangeCountry" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-slate-600 text-xs font-semibold text-white">
+            <span id="menuFlagIcon" class="text-base">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+            <span id="menuChangeCountryText">England</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <div class="px-2 py-1 rounded-lg bg-yellow-500/20 border border-yellow-400/50 font-arcade text-xs font-bold text-yellow-300">
+              🪙 <span id="menuCoins">0</span>
+            </div>
+            <div class="px-2 py-1 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/50 font-arcade text-xs font-bold text-fuchsia-300">
+              💎 <span id="menuGems">0</span>
+            </div>
+            <button id="menuExitBtn" class="px-2.5 py-1 rounded-lg bg-red-950/90 hover:bg-red-900 border border-red-500/60 text-xs font-bold text-red-200">EXIT</button>
+          </div>
+        </div>
+
+        <div class="text-center my-1">
+          <div id="menuSubtitle" class="text-[11px] uppercase tracking-[0.26em] text-sky-300 font-bold">Infinity Sky Combat</div>
+          <h1 class="logo-emblem font-arcade text-4xl sm:text-5xl font-bold italic leading-none">SB_SKY</h1>
+          <div class="font-arcade text-xl sm:text-2xl font-bold tracking-[0.18em] text-white mt-0.5">WAR-2</div>
+        </div>
+
+        <div class="w-full max-w-[320px] flex flex-col gap-2.5">
+          <button id="btnCampaign" class="arcade-btn w-full py-3.5 rounded-xl font-arcade text-lg font-bold text-white" style="--btn-color:#d97706;">
+            ∞ INFINITY WAR
+          </button>
+          <button id="btnVsMode" class="arcade-btn w-full py-3 rounded-xl font-arcade text-base font-bold text-white" style="--btn-color:#dc2626;">
+            ⚡ VS WAR (TEAM CODE)
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnHangar" class="arcade-btn py-2.5 rounded-xl font-arcade text-sm font-bold text-white" style="--btn-color:#0284c7;">
+              🛠 HANGAR
+            </button>
+            <button id="btnSettings" class="arcade-btn py-2.5 rounded-xl font-arcade text-sm font-bold text-white" style="--btn-color:#475569;">
+              ⚙ SETTINGS
+            </button>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-200 bg-slate-950/75 border border-slate-700/70 rounded-full px-3.5 py-1">
+          <span id="menuActivePlaneLabel" class="text-amber-300 font-semibold">Viper Mk-I</span>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 3. VS WAR TEAM CODE LOBBY                                        -->
+      <!-- ================================================================ -->
+      <div id="vsLobbyScreen" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex flex-col p-3 sm:p-4 z-30 overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3 gap-2">
+          <div>
+            <h2 id="vsTitle" class="font-arcade text-xl font-bold text-rose-400">VS WAR LOBBY</h2>
+            <p id="vsSubtitle" class="text-[11px] text-slate-400">Two-Phone Team Code Sync</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="vsPingBadge" class="px-2 py-1 rounded-lg bg-slate-900 border border-emerald-500/40 font-arcade text-[11px] text-emerald-300">PING --ms</span>
+            <button id="btnVsBack" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">✕</button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 mb-3">
+          <div class="glass-panel rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-arcade text-xs font-bold text-amber-300">HOST TEAM CODE</span>
+              <span id="vsRoleBadge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">IDLE</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="vsRoomCodeDisplay" class="flex-1 font-arcade text-xl font-bold tracking-widest text-center py-2 rounded-lg bg-slate-950 border border-amber-500/50 text-amber-300">------</div>
+              <button id="btnHostRoom" class="arcade-btn px-3 py-2 rounded-lg font-arcade text-xs font-bold text-white" style="--btn-color:#d97706;">HOST</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyCode" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">📋 Copy Code</button>
+              <button id="btnCopyLink" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">🔗 Link</button>
+            </div>
+            <div class="flex items-center gap-2.5 pt-1">
+              <canvas id="vsQrCanvas" width="68" height="68" class="rounded-lg bg-white p-1 shrink-0"></canvas>
+              <div class="text-[11px] text-slate-300 leading-snug">
+                <div id="vsStatusText" class="font-bold text-sky-300">Create a 6-char Team Code</div>
+                <div class="text-slate-400">BroadcastChannel + WebRTC P2P</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-xl p-3 space-y-2">
+            <span class="font-arcade text-xs font-bold text-sky-300">JOIN TEAM CODE</span>
+            <div class="flex gap-2">
+              <input id="vsJoinInput" maxlength="6" placeholder="SB71X9" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-sky-500/50 font-arcade text-base tracking-widest text-center uppercase text-white focus:outline-none focus:border-amber-400" />
+              <button id="btnJoinRoom" class="arcade-btn px-4 py-2 rounded-lg font-arcade text-xs font-bold text-white" style="--btn-color:#0284c7;">JOIN</button>
+            </div>
+            <details class="bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-[11px]">
+              <summary class="cursor-pointer font-semibold text-amber-300">WebRTC Signal Fallback (Cross-Network)</summary>
+              <div class="mt-2 space-y-1.5">
+                <div class="flex gap-1.5">
+                  <button id="btnRtcOffer" class="flex-1 py-1 rounded bg-indigo-700 hover:bg-indigo-600 font-bold">Offer</button>
+                  <button id="btnRtcApply" class="flex-1 py-1 rounded bg-emerald-700 hover:bg-emerald-600 font-bold">Apply</button>
+                </div>
+                <textarea id="vsSignalBox" rows="2" placeholder="Paste SDP signal..." class="w-full rounded bg-slate-950 border border-slate-700 p-1.5 text-[10px] font-mono text-slate-200"></textarea>
+              </div>
+            </details>
+          </div>
+
+          <div class="glass-panel rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="text-xs">
+              <div class="font-bold text-amber-200">Local Bot / Demo Rival (Offline)</div>
+              <div class="text-[10px] text-slate-400">Practice VS split-screen solo</div>
+            </div>
+            <button id="btnToggleBot" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 font-arcade text-xs font-bold text-slate-200">OFF</button>
+          </div>
+        </div>
+
+        <button id="btnStartVsMatch" disabled class="arcade-btn w-full py-3 rounded-xl font-arcade text-base font-bold text-white mt-auto" style="--btn-color:#dc2626;">
+          ⚡ LAUNCH VS WAR
+        </button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 4. HANGAR (SKINS & VISUAL UPGRADE BARS — NO NUMERIC LEVELS)     -->
+      <!-- ================================================================ -->
+      <div id="hangarScreen" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex flex-col p-3 sm:p-4 z-30 overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3 gap-2">
+          <div>
+            <h2 id="hangarTitle" class="font-arcade text-xl font-bold text-amber-400">HANGAR</h2>
+            <p id="hangarSubtitle" class="text-[11px] text-slate-400">Fighter Skins & Systems</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-1 rounded bg-yellow-500/15 border border-yellow-400/40 font-arcade text-xs font-bold text-yellow-300">🪙 <span id="hangarCoins">0</span></span>
+            <span class="px-2 py-1 rounded bg-fuchsia-500/15 border border-fuchsia-400/40 font-arcade text-xs font-bold text-fuchsia-300">💎 <span id="hangarGems">0</span></span>
+            <button id="btnHangarBack" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">✕</button>
+          </div>
+        </div>
+
+        <div id="planeGrid" class="grid grid-cols-2 gap-2 mb-3"></div>
+
+        <div class="glass-panel rounded-xl p-3 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <span id="upgradeHeader" class="font-arcade text-xs font-bold text-sky-300">SYSTEMS</span>
+            <span id="upgradePlaneName" class="text-xs text-amber-300 font-bold"></span>
+          </div>
+          <div id="upgradeRows" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <button id="btnHangarPlay" class="arcade-btn w-full py-3 rounded-xl font-arcade text-base font-bold text-white mt-auto" style="--btn-color:#059669;">
+          🚀 PLAY
+        </button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 5. SETTINGS                                                      -->
+      <!-- ================================================================ -->
+      <div id="settingsScreen" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-5 z-30">
+        <div class="glass-panel rounded-2xl p-5 max-w-xs w-full space-y-3">
+          <h2 id="settingsTitle" class="font-arcade text-2xl font-bold text-amber-400 text-center">SETTINGS</h2>
+          <button id="btnSettingsSound" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-between text-sm font-semibold">
+            <span id="settingsSoundLabel">Sound On</span>
+            <span id="settingsSoundIcon">🔊</span>
+          </button>
+          <button id="btnSettingsCountry" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-between text-sm font-semibold">
+            <span id="settingsCountryLabel">Change Country</span>
+            <span id="settingsCountryFlag">🌍</span>
+          </button>
+          <button id="btnSettingsClose" class="arcade-btn w-full py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#0284c7;">OK</button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 6. PAUSE OVERLAY                                                 -->
+      <!-- ================================================================ -->
+      <div id="pauseScreen" class="hidden absolute inset-0 bg-slate-950/82 backdrop-blur-sm flex flex-col items-center justify-center p-5 z-30">
+        <div class="glass-panel rounded-2xl p-6 max-w-xs w-full text-center flex flex-col gap-2.5">
+          <h2 id="pauseTitle" class="font-arcade text-3xl font-bold text-amber-400 mb-1">PAUSED</h2>
+          <button id="btnResume" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#059669;">RESUME</button>
+          <button id="btnRestart" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#d97706;">RESTART</button>
+          <button id="btnPauseMenu" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#475569;">MAIN MENU</button>
+          <button id="btnPauseExit" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#991b1b;">EXIT</button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 7. END / CONTINUE OR EXIT OVERLAY                                -->
+      <!-- ================================================================ -->
+      <div id="endScreen" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-center p-5 z-30">
+        <div class="glass-panel rounded-2xl p-6 max-w-xs w-full text-center">
+          <div id="endBadge" class="text-xs uppercase tracking-[0.2em] font-bold text-amber-400 mb-1">INFINITY WAR</div>
+          <h2 id="endTitle" class="font-arcade text-3xl font-bold text-white mb-4">GAME OVER</h2>
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div id="endScoreLbl" class="text-[9px] text-slate-400 uppercase">Score</div>
+              <div id="endScore" class="font-arcade text-base font-bold text-amber-300">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div id="endCoinsLbl" class="text-[9px] text-slate-400 uppercase">Coins</div>
+              <div id="endCoins" class="font-arcade text-base font-bold text-yellow-300">+0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div id="endGemsLbl" class="text-[9px] text-slate-400 uppercase">Gems</div>
+              <div id="endGems" class="font-arcade text-base font-bold text-fuchsia-300">+0</div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="btnEndRestart" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#059669;">PLAY AGAIN</button>
+            <button id="btnEndRematch" class="hidden arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#dc2626;">⚡ REMATCH</button>
+            <button id="btnEndHangar" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#0284c7;">HANGAR</button>
+            <button id="btnEndMenu" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#475569;">MAIN MENU</button>
+            <button id="btnEndExit" class="arcade-btn py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#991b1b;">EXIT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- 8. CLEAN EXIT SCREEN                                             -->
+      <!-- ================================================================ -->
+      <div id="exitScreen" class="hidden absolute inset-0 bg-slate-950/96 backdrop-blur-md flex flex-col items-center justify-center p-5 z-50">
+        <div class="glass-panel rounded-2xl p-6 max-w-xs w-full text-center space-y-3">
+          <div class="text-3xl">🛫</div>
+          <h2 id="exitTitle" class="font-arcade text-2xl font-bold text-amber-300">SESSION ENDED</h2>
+          <p id="exitSub" class="text-xs text-slate-300">Your progress is saved. Play again or switch country anytime.</p>
+          <button id="btnExitReenter" class="arcade-btn w-full py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#059669;">PLAY AGAIN</button>
+          <button id="btnExitCountry" class="arcade-btn w-full py-2.5 rounded-xl font-arcade font-bold text-white" style="--btn-color:#0284c7;">CHANGE COUNTRY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. EXACT 19 COUNTRIES & MULTILINGUAL UI DICTIONARY
+    // =========================================================================
+    const COUNTRIES = [
+      { id: 'bd', flag: '🇧🇩', en: 'Bangladesh', native: 'বাংলাদেশ', rtl: false, lang: 'bn' },
+      { id: 'cn', flag: '🇨🇳', en: 'China', native: '中国', rtl: false, lang: 'zh' },
+      { id: 'jp', flag: '🇯🇵', en: 'Japan', native: '日本', rtl: false, lang: 'ja' },
+      { id: 'kr', flag: '🇰🇷', en: 'Korea', native: '대한민국', rtl: false, lang: 'ko' },
+      { id: 'in', flag: '🇮🇳', en: 'India', native: 'भारत', rtl: false, lang: 'hi' },
+      { id: 'pk', flag: '🇵🇰', en: 'Pakistan', native: 'پاکستان', rtl: true, lang: 'ur' },
+      { id: 'sa', flag: '🇸🇦', en: 'Saudi Arabia', native: 'السعودية', rtl: true, lang: 'ar' },
+      { id: 'ps', flag: '🇵🇸', en: 'Palestine', native: 'فلسطين', rtl: true, lang: 'ar' },
+      { id: 'bt', flag: '🇧🇹', en: 'Bhutan', native: 'འབྲུག་ཡུལ', rtl: false, lang: 'dz' },
+      { id: 'np', flag: '🇳🇵', en: 'Nepal', native: 'नेपाल', rtl: false, lang: 'ne' },
+      { id: 'lk', flag: '🇱🇰', en: 'Sri Lanka', native: 'ශ්‍රී ලංකාව', rtl: false, lang: 'si' },
+      { id: 'mm', flag: '🇲🇲', en: 'Myanmar', native: 'မြန်မာ', rtl: false, lang: 'my' },
+      { id: 'my', flag: '🇲🇾', en: 'Malaysia', native: 'Malaysia', rtl: false, lang: 'ms' },
+      { id: 'it', flag: '🇮🇹', en: 'Italy', native: 'Italia', rtl: false, lang: 'it' },
+      { id: 'ar', flag: '🇦🇷', en: 'Argentina', native: 'Argentina', rtl: false, lang: 'es' },
+      { id: 'br', flag: '🇧🇷', en: 'Brazil', native: 'Brasil', rtl: false, lang: 'pt' },
+      { id: 'pt', flag: '🇵🇹', en: 'Portugal', native: 'Portugal', rtl: false, lang: 'pt' },
+      { id: 'fr', flag: '🇫🇷', en: 'France', native: 'France', rtl: false, lang: 'fr' },
+      { id: 'en', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', en: 'England', native: 'England', rtl: false, lang: 'en' }
+    ];
+
+    const BASE_EN = {
+      subtitle: 'Infinity Sky Combat',
+      selectCountry: 'SELECT YOUR COUNTRY',
+      selectCountrySub: 'Starts in English — pick a country to switch the interface language',
+      continue: 'CONTINUE',
+      infinityWar: 'INFINITY WAR',
+      vsMode: 'VS WAR',
+      hangar: 'HANGAR',
+      play: 'PLAY',
+      playAgain: 'PLAY AGAIN',
+      pause: 'PAUSED',
+      resume: 'RESUME',
+      restart: 'RESTART',
+      mainMenu: 'MAIN MENU',
+      settings: 'SETTINGS',
+      exit: 'EXIT',
+      soundOn: 'Sound On',
+      soundOff: 'Sound Off',
+      changeCountry: 'Change Country',
+      score: 'Score',
+      coins: 'Coins',
+      gems: 'Gems',
+      sector: 'Sector',
+      hp: 'HP',
+      shield: 'SHD',
+      bossWarning: 'WARNING: BOSS!',
+      gameOver: 'GAME OVER',
+      owned: 'OWNED',
+      equip: 'EQUIP',
+      equipped: 'EQUIPPED',
+      craftSuperplane: 'CRAFT SB-X',
+      weapon: 'Weapon',
+      wingman: 'Wingman',
+      armor: 'Armor',
+      fireRate: 'Fire Rate',
+      speed: 'Speed',
+      max: 'MAX',
+      sessionEnded: 'SESSION ENDED',
+      sessionEndedSub: 'Your progress is saved. Play again or switch country anytime.',
+      biomeNames: ['Ocean Radar', 'Storm Front', 'Sunset Strike', 'Night Ops'],
+      bossNames: ['IRONCLAD BATTLESHIP', 'TEMPEST FORTRESS', 'SOLAR DREADNOUGHT', 'NIGHT CITADEL']
+    };
+
+    const TRANSLATIONS = {
+      en: BASE_EN,
+      bn: {
+        ...BASE_EN,
+        subtitle: 'ইনফিনিটি আকাশযুদ্ধ',
+        selectCountry: 'আপনার দেশ নির্বাচন করুন',
+        selectCountrySub: 'ইংরেজিতে শুরু — আপনার ভাষায় বদলাতে দেশ নির্বাচন করুন',
+        continue: 'শুরু করুন',
+        infinityWar: 'ইনফিনিটি যুদ্ধ',
+        vsMode: 'ভিএস যুদ্ধ',
+        hangar: 'হ্যাঙ্গার',
+        play: 'খেলুন',
+        playAgain: 'আবার খেলুন',
+        pause: 'বিরতি',
+        resume: 'চালু করুন',
+        restart: 'রিস্টার্ট',
+        mainMenu: 'মূল মেনু',
+        settings: 'সেটিংস',
+        exit: 'বের হন',
+        soundOn: 'শব্দ চালু',
+        soundOff: 'শব্দ বন্ধ',
+        changeCountry: 'দেশ পরিবর্তন',
+        score: 'স্কোর',
+        coins: 'কয়েন',
+        gems: 'জেমস',
+        sector: 'সেক্টর',
+        hp: 'এইচপি',
+        shield: 'শিল্ড',
+        bossWarning: 'সতর্কতা: বস আসছে!',
+        gameOver: 'গেম ওভার',
+        owned: 'আছে',
+        equip: 'নির্বাচন',
+        equipped: 'নির্বাচিত',
+        craftSuperplane: 'SB-X তৈরি করুন',
+        weapon: 'অস্ত্র',
+        wingman: 'উইংম্যান',
+        armor: 'বর্ম',
+        fireRate: 'ফায়ার রেট',
+        speed: 'গতি',
+        max: 'সর্বোচ্চ',
+        sessionEnded: 'সেশন শেষ',
+        sessionEndedSub: 'আপনার অগ্রগতি সংরক্ষিত আছে। আবার খেলুন বা দেশ বদলান।',
+        biomeNames: ['সমুদ্র রাডার', 'ঝড় ফ্রন্ট', 'সূর্যাস্ত হামলা', 'নাইট অপস'],
+        bossNames: ['আয়রনক্ল্যাড ব্যাটলশিপ', 'টেম্পেস্ট ফোর্টেস', 'সোলার ড্রেডনট', 'নাইট সিটাডেল']
+      },
+      zh: { ...BASE_EN, subtitle: '无尽空战', selectCountry: '选择国家', continue: '继续', infinityWar: '无尽战争', vsMode: '对战模式', hangar: '机库', play: '开始', pause: '暂停', exit: '退出', score: '分数', sector: '扇区', bossWarning: '警告：首领来袭！', gameOver: '游戏结束' },
+      ja: { ...BASE_EN, subtitle: 'エンドレス空戦', selectCountry: '国を選択', continue: '続ける', infinityWar: 'エンドレス戦', vsMode: 'VSモード', hangar: 'ハンガー', play: 'プレイ', pause: '一時停止', exit: '終了', score: 'スコア', sector: 'セクター', bossWarning: '警告：ボス出現！', gameOver: 'ゲームオーバー' },
+      ko: { ...BASE_EN, subtitle: '무한 공중전', selectCountry: '국가 선택', continue: '계속', infinityWar: '무한 전투', vsMode: 'VS 모드', hangar: '격납고', play: '플레이', pause: '일시정지', exit: '나가기', score: '점수', sector: '섹터', bossWarning: '경고: 보스 출현!', gameOver: '게임 오버' },
+      hi: { ...BASE_EN, subtitle: 'अनंत हवाई युद्ध', selectCountry: 'देश चुनें', continue: 'जारी रखें', infinityWar: 'अनंत युद्ध', vsMode: 'वीएस मोड', hangar: 'हेंगर', play: 'खेलें', pause: 'रुका हुआ', exit: 'बाहर जाएं', score: 'स्कोर', sector: 'सेक्टर', bossWarning: 'चेतावनी: बॉस!', gameOver: 'गेम ओवर' },
+      ur: { ...BASE_EN, subtitle: 'لامحدود فضائی جنگ', selectCountry: 'ملک منتخب کریں', continue: 'جاری رکھیں', infinityWar: 'لامحدود جنگ', vsMode: 'مقابلہ موڈ', hangar: 'ہینگر', play: 'کھیلیں', pause: 'وقفہ', exit: 'خارج ہوں', score: 'اسکور', sector: 'سیکٹر', bossWarning: 'انتباہ: باس!', gameOver: 'گیم اوور' },
+      ar: { ...BASE_EN, subtitle: 'قتال جوي لا نهائي', selectCountry: 'اختر بلدك', continue: 'متابعة', infinityWar: 'حرب لا نهائية', vsMode: 'المواجهة', hangar: 'الحظيرة', play: 'العب', pause: 'إيقاف', exit: 'خروج', score: 'النقاط', sector: 'قطاع', bossWarning: 'تحذير: زعيم!', gameOver: 'انتهت اللعبة' },
+      dz: { ...BASE_EN, selectCountry: 'རྒྱལ་ཁབ་གདམ་ཁ།', continue: 'འཕྲོ་མཐུད།', infinityWar: 'མཐའ་མེད་དམག་འཁྲུག།', exit: 'ཕྱིར་ཐོན།' },
+      ne: { ...BASE_EN, selectCountry: 'देश छान्नुहोस्', continue: 'अगाडि बढ्नुहोस्', infinityWar: 'अनन्त युद्ध', exit: 'बाहिर निस्कनुहोस्' },
+      si: { ...BASE_EN, selectCountry: 'රට තෝරන්න', continue: 'ඉදිරියට', infinityWar: 'අනන්ත සටන', exit: 'පිටවන්න' },
+      my: { ...BASE_EN, selectCountry: 'နိုင်ငံရွေးချယ်ပါ', continue: 'ဆက်လက်ရန်', infinityWar: 'အဆုံးမဲ့တိုက်ပွဲ', exit: 'ထွက်ရန်' },
+      ms: { ...BASE_EN, selectCountry: 'PILIH NEGARA', continue: 'TERUSKAN', infinityWar: 'PERANG TANPA HENTI', exit: 'KELUAR' },
+      it: { ...BASE_EN, selectCountry: 'SCEGLI PAESE', continue: 'CONTINUA', infinityWar: 'GUERRA INFINITA', exit: 'ESCI' },
+      es: { ...BASE_EN, selectCountry: 'ELIGE PAÍS', continue: 'CONTINUAR', infinityWar: 'GUERRA INFINITA', exit: 'SALIR' },
+      pt: { ...BASE_EN, selectCountry: 'ESCOLHA O PAÍS', continue: 'CONTINUAR', infinityWar: 'GUERRA INFINITA', exit: 'SAIR' },
+      fr: { ...BASE_EN, selectCountry: 'CHOISIR PAYS', continue: 'CONTINUER', infinityWar: 'GUERRE INFINIE', exit: 'QUITTER' }
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL WEB AUDIO SFX
+    // =========================================================================
+    class SoundEngine {
+      constructor() { this.ctx = null; this.enabled = true; }
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        } catch {}
+      }
+      toggle() { this.enabled = !this.enabled; if (this.enabled) this.init(); return this.enabled; }
+      tone(f1, f2, dur, type = 'square', vol = 0.045) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f1, now);
+          o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now); o.stop(now + dur);
+        } catch {}
+      }
+      click() { this.tone(620, 820, 0.045, 'triangle', 0.04); }
+      shoot() { this.tone(720, 230, 0.05, 'square', 0.028); }
+      powerup() { this.tone(480, 990, 0.14, 'triangle', 0.065); }
+      siren() { this.tone(240, 540, 0.34, 'sawtooth', 0.075); }
+      explosion(big = false) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const dur = big ? 0.48 : 0.16;
+          const len = Math.floor(this.ctx.sampleRate * dur);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.value = big ? 600 : 1150;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(big ? 0.18 : 0.08, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+          src.start();
+        } catch {}
+      }
+    }
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 3. DATA, SKINS & PERSISTENCE
+    // =========================================================================
+    const PLANES = {
+      viper:   { id: 'viper',   name: 'Viper Mk-I',       color: '#ef4444', accent: '#f8fafc', costCoins: 0,   costGems: 0,  hp: 120, speed: 310, fireRate: 0.13, mode: 'twin' },
+      phantom: { id: 'phantom', name: 'Phantom Blade',    color: '#0ea5e9', accent: '#e0f2fe', costCoins: 240, costGems: 0,  hp: 135, speed: 355, fireRate: 0.10, mode: 'laser' },
+      thunder: { id: 'thunder', name: 'Thunder Hawk',     color: '#f59e0b', accent: '#1e293b', costCoins: 420, costGems: 5,  hp: 175, speed: 280, fireRate: 0.16, mode: 'spread' },
+      sbx:     { id: 'sbx',     name: 'SB-X Superplane',  color: '#a855f7', accent: '#fde047', costCoins: 680, costGems: 20, hp: 230, speed: 350, fireRate: 0.09, mode: 'super', craftable: true }
+    };
+
+    const BIOMES = [
+      { top: '#05274a', bot: '#0b4b75', stripe: 'rgba(186,230,253,0.12)', bossKind: 'battleship' },
+      { top: '#142a43', bot: '#294e6e', stripe: 'rgba(125,211,252,0.12)', bossKind: 'fortress' },
+      { top: '#582516', bot: '#9a4326', stripe: 'rgba(253,186,116,0.13)', bossKind: 'dreadnought' },
+      { top: '#090e1d', bot: '#1b2645', stripe: 'rgba(165,180,252,0.11)', bossKind: 'citadel' }
+    ];
+
+    const SAVE_KEY = 'sb_sky_war_2_arcade_v1';
+    function loadSave() {
+      const def = {
+        countryId: null,
+        coins: 240,
+        gems: 10,
+        selectedPlane: 'viper',
+        unlocked: { viper: true, phantom: false, thunder: false, sbx: false },
+        upgrades: {
+          viper:   { weapon: 1, wingman: 0, armor: 1, fireRate: 1 },
+          phantom: { weapon: 1, wingman: 0, armor: 1, fireRate: 1 },
+          thunder: { weapon: 1, wingman: 0, armor: 1, fireRate: 1 },
+          sbx:     { weapon: 2, wingman: 1, armor: 2, fireRate: 2 }
+        }
+      };
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return def;
+        const p = JSON.parse(raw);
+        return {
+          ...def,
+          ...p,
+          unlocked: { ...def.unlocked, ...(p.unlocked || {}) },
+          upgrades: { ...def.upgrades, ...(p.upgrades || {}) }
+        };
+      } catch { return def; }
+    }
+    let save = loadSave();
+    const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} };
+
+    let currentCountry = null;
+    const t = k => {
+      const d = (currentCountry && TRANSLATIONS[currentCountry.lang]) || BASE_EN;
+      return d[k] !== undefined ? d[k] : BASE_EN[k];
+    };
+
+    // =========================================================================
+    // 4. DOM & CANVAS
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const canvas = $('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let viewW = 480, viewH = 720;
+    function resizeCanvas() {
+      const r = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(280, Math.floor(r.width || 480));
+      viewH = Math.max(380, Math.floor(r.height || 720));
+      canvas.width = Math.max(1, Math.floor(viewW * dpr));
+      canvas.height = Math.max(1, Math.floor(viewH * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function applyTranslations() {
+      document.documentElement.dir = currentCountry && currentCountry.rtl ? 'rtl' : 'ltr';
+      $('csHeading').textContent = t('selectCountry');
+      $('csSubheading').textContent = t('selectCountrySub');
+      $('btnCountryContinue').textContent = t('continue');
+
+      $('menuSubtitle').textContent = t('subtitle');
+      $('menuChangeCountryText').textContent = currentCountry ? currentCountry.native : 'England';
+      $('menuFlagIcon').textContent = currentCountry ? currentCountry.flag : '🏴󠁧󠁢󠁥󠁮󠁧󠁿';
+      $('btnCampaign').textContent = '∞ ' + t('infinityWar');
+      $('btnVsMode').textContent = '⚡ ' + t('vsMode');
+      $('btnHangar').textContent = '🛠 ' + t('hangar');
+      $('btnSettings').textContent = '⚙ ' + t('settings');
+      $('menuExitBtn').textContent = t('exit');
+      $('menuCoins').textContent = save.coins;
+      $('menuGems').textContent = save.gems;
+      $('menuActivePlaneLabel').textContent = (PLANES[save.selectedPlane] || PLANES.viper).name;
+
+      $('hangarTitle').textContent = t('hangar');
+      $('hangarCoins').textContent = save.coins;
+      $('hangarGems').textContent = save.gems;
+      $('btnHangarPlay').textContent = '🚀 ' + t('play');
+
+      $('settingsTitle').textContent = t('settings');
+      $('settingsSoundLabel').textContent = sfx.enabled ? t('soundOn') : t('soundOff');
+      $('settingsSoundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+      $('settingsCountryLabel').textContent = t('changeCountry');
+      $('settingsCountryFlag').textContent = currentCountry ? currentCountry.flag : '🌍';
+
+      $('hudScoreLabel').textContent = t('score');
+      $('hudSectorLabel').textContent = t('sector');
+      $('hudHpLabel').textContent = t('hp');
+      $('hudShieldLabel').textContent = t('shield');
+      $('hudExitBtn').textContent = t('exit');
+
+      $('pauseTitle').textContent = t('pause');
+      $('btnResume').textContent = t('resume');
+      $('btnRestart').textContent = t('restart');
+      $('btnPauseMenu').textContent = t('mainMenu');
+      $('btnPauseExit').textContent = t('exit');
+
+      $('endScoreLbl').textContent = t('score');
+      $('endCoinsLbl').textContent = t('coins');
+      $('endGemsLbl').textContent = t('gems');
+      $('btnEndRestart').textContent = t('playAgain');
+      $('btnEndHangar').textContent = t('hangar');
+      $('btnEndMenu').textContent = t('mainMenu');
+      $('btnEndExit').textContent = t('exit');
+
+      $('exitTitle').textContent = t('sessionEnded');
+      $('exitSub').textContent = t('sessionEndedSub');
+      $('btnExitReenter').textContent = t('playAgain');
+      $('btnExitCountry').textContent = t('changeCountry');
+    }
+
+    function renderCountryGrid() {
+      const grid = $('countryGrid');
+      grid.innerHTML = '';
+      COUNTRIES.forEach(c => {
+        const btn = document.createElement('button');
+        const sel = currentCountry && currentCountry.id === c.id;
+        btn.className = `country-card rounded-xl p-2 flex items-center gap-2 text-left ${sel ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span class="text-xl leading-none">${c.flag}</span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-white truncate">${c.en}</div>
+            <div class="text-[10px] text-amber-300 truncate">${c.native}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          sfx.init(); sfx.click();
+          currentCountry = c;
+          save.countryId = c.id;
+          persist();
+          applyTranslations();
+          renderCountryGrid();
+          $('csSelectedPreview').innerHTML = `<span class="text-xl">${c.flag}</span><span class="font-bold text-white truncate">${c.native} (${c.en})</span>`;
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 5. HANGAR (VISUAL UPGRADE BARS — NO NUMERIC LEVEL BADGES)
+    // =========================================================================
+    let hangarFocus = save.selectedPlane;
+    function renderHangar() {
+      $('hangarCoins').textContent = save.coins;
+      $('hangarGems').textContent = save.gems;
+      const grid = $('planeGrid');
+      grid.innerHTML = '';
+      Object.values(PLANES).forEach(pl => {
+        const owned = !!save.unlocked[pl.id];
+        const eq = save.selectedPlane === pl.id;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2.5 border cursor-pointer transition ${hangarFocus === pl.id ? 'bg-slate-800 border-amber-400' : 'bg-slate-900/90 border-slate-700'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-arcade text-xs font-bold text-white truncate">${pl.name}</span>
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${pl.color}"></span>
+          </div>
+          <div class="text-[10px] text-slate-400 mb-2">${t('hp')}: ${pl.hp} • ${t('speed')}: ${pl.speed}</div>
+          <button class="w-full py-1 rounded-lg text-[11px] font-bold ${eq ? 'bg-emerald-600 text-white' : owned ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'}">
+            ${eq ? t('equipped') : owned ? t('equip') : (pl.craftable ? t('craftSuperplane') : `${pl.costCoins}🪙 ${pl.costGems ? pl.costGems + '💎' : ''}`)}
+          </button>
+        `;
+        card.addEventListener('click', () => {
+          sfx.click();
+          hangarFocus = pl.id;
+          if (owned) {
+            save.selectedPlane = pl.id;
+            persist();
+            sfx.powerup();
+          } else if (save.coins >= pl.costCoins && save.gems >= pl.costGems) {
+            save.coins -= pl.costCoins;
+            save.gems -= pl.costGems;
+            save.unlocked[pl.id] = true;
+            save.selectedPlane = pl.id;
+            persist();
+            sfx.powerup();
+            showToast(`${pl.name} ${t('owned')}!`);
+          } else {
+            showToast(`${pl.costCoins}🪙 / ${pl.costGems}💎`);
+          }
+          renderHangar();
+          applyTranslations();
+        });
+        grid.appendChild(card);
+      });
+
+      const fPlane = PLANES[hangarFocus] || PLANES.viper;
+      const upg = save.upgrades[fPlane.id];
+      $('upgradePlaneName').textContent = fPlane.name;
+      const rows = $('upgradeRows');
+      rows.innerHTML = '';
+      [
+        { key: 'weapon', label: t('weapon'), max: 5, base: 70 },
+        { key: 'wingman', label: t('wingman'), max: 2, base: 140 },
+        { key: 'armor', label: t('armor'), max: 5, base: 65 },
+        { key: 'fireRate', label: t('fireRate'), max: 5, base: 80 }
+      ].forEach(st => {
+        const val = upg[st.key];
+        const cost = val * st.base;
+        const isMax = val >= st.max;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5';
+        row.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-white">${st.label}</div>
+            <div class="flex items-center gap-1 mt-0.5">
+              ${Array.from({ length: st.max }, (_, i) => `<span class="h-1.5 w-3 rounded-full ${i < val ? 'bg-amber-400' : 'bg-slate-700'}"></span>`).join('')}
+            </div>
+          </div>
+          <button ${isMax ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-xs font-arcade font-bold ${isMax ? 'bg-emerald-900/70 text-emerald-300' : 'bg-sky-600 hover:bg-sky-500 text-white'}">
+            ${isMax ? t('max') : cost + '🪙'}
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          if (isMax || save.coins < cost) return;
+          save.coins -= cost;
+          upg[st.key] = val + 1;
+          persist();
+          sfx.powerup();
+          renderHangar();
+          applyTranslations();
+        });
+        rows.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 6. TEAM CODE VS WAR MULTIPLAYER
+    // =========================================================================
+    const vsNet = {
+      code: '',
+      role: 'none',
+      connected: false,
+      botEnabled: false,
+      channel: null,
+      pc: null,
+      dc: null,
+      pingMs: null,
+      lastPingSent: 0,
+      syncTimer: 0,
+      countdown: 0,
+      rival: { x: 0.75, y: 0.8, hp: 120, maxHp: 120, score: 0, alive: true, lastSeen: 0 }
+    };
+
+    function genCode() {
+      const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'SW';
+      for (let i = 0; i < 4; i++) out += ch[Math.floor(Math.random() * ch.length)];
+      return out;
+    }
+
+    function drawQr(text) {
+      const c = $('vsQrCanvas');
+      if (!c) return;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      const cells = 15, pad = 5, size = (c.width - pad * 2) / cells;
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      g.fillStyle = '#0f172a';
+      for (let r = 0; r < cells; r++) for (let col = 0; col < cells; col++) {
+        const finder = (r < 3 && col < 3) || (r < 3 && col >= cells - 3) || (r >= cells - 3 && col < 3);
+        const bit = ((h >>> ((r * cells + col) % 24)) ^ (r * 7 + col * 13)) & 1;
+        if (finder || bit) g.fillRect(pad + col * size, pad + r * size, Math.ceil(size), Math.ceil(size));
+      }
+    }
+
+    function updateVsLobbyUi() {
+      $('vsRoomCodeDisplay').textContent = vsNet.code || '------';
+      $('vsRoleBadge').textContent = vsNet.role === 'none' ? 'IDLE' : vsNet.role.toUpperCase();
+      $('vsPingBadge').textContent = vsNet.connected ? `PING ${vsNet.pingMs ?? 14}ms` : 'PING --ms';
+      $('vsStatusText').textContent = vsNet.connected
+        ? 'Rival linked! Ready for VS War.'
+        : (vsNet.code ? `Waiting for rival on ${vsNet.code}...` : 'Create a 6-char Team Code');
+      $('btnStartVsMatch').disabled = !(vsNet.connected || vsNet.botEnabled);
+      $('btnToggleBot').textContent = vsNet.botEnabled ? 'ON' : 'OFF';
+      $('btnToggleBot').className = `px-3 py-1.5 rounded-lg border font-arcade text-xs font-bold ${vsNet.botEnabled ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 border-slate-600 text-slate-200'}`;
+      drawQr(vsNet.code || 'SBSKY2');
+    }
+
+    function drawQr(text) {
+      const c = $('vsQrCanvas');
+      if (!c) return;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      const cells = 15, pad = 5, size = (c.width - pad * 2) / cells;
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      g.fillStyle = '#0f172a';
+      for (let r = 0; r < cells; r++) for (let col = 0; col < cells; col++) {
+        const finder = (r < 3 && col < 3) || (r < 3 && col >= cells - 3) || (r >= cells - 3 && col < 3);
+        const bit = ((h >>> ((r * cells + col) % 24)) ^ (r * 7 + col * 13)) & 1;
+        if (finder || bit) g.fillRect(pad + col * size, pad + r * size, Math.ceil(size), Math.ceil(size));
+      }
+    }
+
+    function updateVsLobbyUi() {
+      $('vsRoomCodeDisplay').textContent = vsNet.code || '------';
+      $('vsRoleBadge').textContent = vsNet.role === 'none' ? 'IDLE' : vsNet.role.toUpperCase();
+      $('vsPingBadge').textContent = vsNet.connected ? `PING ${vsNet.pingMs ?? 14}ms` : 'PING --ms';
+      $('vsStatusText').textContent = vsNet.connected
+        ? 'Rival linked! Ready for VS War.'
+        : (vsNet.code ? `Waiting for rival on ${vsNet.code}...` : 'Create a 6-char Team Code');
+      $('btnStartVsMatch').disabled = !(vsNet.connected || vsNet.botEnabled);
+      $('btnToggleBot').textContent = vsNet.botEnabled ? 'ON' : 'OFF';
+      $('btnToggleBot').className = `px-3 py-1.5 rounded-lg border font-arcade text-xs font-bold ${vsNet.botEnabled ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 border-slate-600 text-slate-200'}`;
+      drawQr(vsNet.code || 'SB1971');
+    }
+
+    function sendVs(pkt) {
+      const msg = JSON.stringify({ ...pkt, code: vsNet.code, sender: vsNet.role, ts: performance.now() });
+      if (vsNet.channel) { try { vsNet.channel.postMessage(msg); } catch {} }
+      if (vsNet.dc && vsNet.dc.readyState === 'open') { try { vsNet.dc.send(msg); } catch {} }
+    }
+
+    function handleVs(raw) {
+      let pkt;
+      try { pkt = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
+      if (!pkt || pkt.code !== vsNet.code || pkt.sender === vsNet.role) return;
+      if (pkt.type === 'hello' || pkt.type === 'ping') {
+        vsNet.connected = true; vsNet.rival.lastSeen = performance.now();
+        if (pkt.type === 'ping') sendVs({ type: 'pong', t0: pkt.t0 });
+        if (pkt.type === 'hello') sendVs({ type: 'hello_ack' });
+        updateVsLobbyUi();
+      } else if (pkt.type === 'hello_ack') {
+        vsNet.connected = true; vsNet.rival.lastSeen = performance.now(); updateVsLobbyUi();
+      } else if (pkt.type === 'pong') {
+        vsNet.pingMs = Math.max(1, Math.round(performance.now() - pkt.t0));
+        vsNet.rival.lastSeen = performance.now(); updateVsLobbyUi();
+      } else if (pkt.type === 'start') {
+        launchVsNow();
+      } else if (pkt.type === 'state') {
+        vsNet.rival.x = 1 - Math.max(0.05, Math.min(0.95, pkt.nx));
+        vsNet.rival.y = Math.max(0.1, Math.min(0.95, pkt.ny));
+        vsNet.rival.hp = pkt.hp; vsNet.rival.maxHp = pkt.maxHp || 120; vsNet.rival.score = pkt.score;
+        vsNet.rival.lastSeen = performance.now();
+      } else if (pkt.type === 'fire') {
+        const rx = viewW - Math.max(24, Math.min(viewW - 24, pkt.x));
+        state.bullets.push({ owner: 'rival', x: rx, y: viewH * 0.72, vx: -pkt.vx, vy: -pkt.vy, dmg: 10, c: '#38bdf8', r: 4 });
+      } else if (pkt.type === 'ko' && state.mode === 'vs') {
+        showToast('RIVAL KO! VICTORY!', 2000);
+        endGame(true);
+      } else if (pkt.type === 'leave') {
+        vsNet.connected = false; updateVsLobbyUi();
+        if (state.mode === 'vs') { showToast('Rival left the room', 1800); openVsLobby(); }
+      }
+    }
+
+    function bindRoom(code, role) {
+      if (vsNet.channel) { try { vsNet.channel.close(); } catch {} }
+      vsNet.code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      vsNet.role = role;
+      vsNet.connected = false;
+      try { location.hash = `vs=${vsNet.code}`; } catch {}
+      if ('BroadcastChannel' in window) {
+        vsNet.channel = new BroadcastChannel(`sbskywar2_vs_${vsNet.code}`);
+        vsNet.channel.onmessage = e => handleVs(e.data);
+      }
+      sendVs({ type: 'hello' });
+      updateVsLobbyUi();
+    }
+
+    function setupRtc(isOffer) {
+      const PC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+      if (!PC) { showToast('WebRTC unavailable'); return null; }
+      const pc = new PC({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      vsNet.pc = pc;
+      const attach = dc => {
+        vsNet.dc = dc;
+        dc.onopen = () => { vsNet.connected = true; updateVsLobbyUi(); sendVs({ type: 'hello' }); };
+        dc.onclose = () => { vsNet.connected = false; updateVsLobbyUi(); };
+        dc.onmessage = e => handleVs(e.data);
+      };
+      pc.ondatachannel = e => attach(e.channel);
+      if (isOffer) attach(pc.createDataChannel('sbskywar2_vs'));
+      return pc;
+    }
+
+    // =========================================================================
+    // 7. INFINITY ENGINE & COMBAT LOOP
+    // =========================================================================
+    const state = {
+      mode: 'country', // country | menu | lobby | infinity | vs | paused | ended | exited
+      prevMode: 'infinity',
+      sector: 1,
+      sectorTimer: 0,
+      bossSpawned: false,
+      spawnTimer: 0.65,
+      scrollY: 0,
+      time: 0,
+      score: 0,
+      runCoins: 0,
+      runGems: 0,
+      shake: 0,
+      boss: null,
+      player: null,
+      rivalX: 0,
+      rivalDir: 1,
+      rivalFire: 0.5,
+      bullets: [],
+      enemies: [],
+      powerups: [],
+      particles: [],
+      popups: [],
+      keys: {},
+      dragActive: false,
+      touchFire: false
+    };
+
+    let toastTimer = null;
+    function showToast(msg, ms = 1700) {
+      $('toastBanner').textContent = msg;
+      $('toastBanner').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toastBanner').classList.add('hidden'), ms);
+    }
+
+    function hideScreens() {
+      ['countryScreen', 'menuScreen', 'vsLobbyScreen', 'hangarScreen', 'settingsScreen', 'pauseScreen', 'endScreen', 'exitScreen']
+        .forEach(id => $(id).classList.add('hidden'));
+    }
+
+    function openMenu() {
+      sfx.click();
+      state.mode = 'menu';
+      $('bossBanner').classList.add('hidden');
+      $('touchControls').classList.add('hidden');
+      hideScreens();
+      applyTranslations();
+      $('menuScreen').classList.remove('hidden');
+    }
+
+    function openVsLobby() {
+      sfx.click();
+      state.mode = 'lobby';
+      $('bossBanner').classList.add('hidden');
+      $('touchControls').classList.add('hidden');
+      hideScreens();
+      if (!vsNet.code) {
+        const m = (location.hash || '').match(/vs=([A-Z0-9]{4,6})/i);
+        if (m) { $('vsJoinInput').value = m[1].toUpperCase(); bindRoom(m[1].toUpperCase(), 'guest'); }
+      }
+      updateVsLobbyUi();
+      $('vsLobbyScreen').classList.remove('hidden');
+    }
+
+    function launchVsNow() {
+      vsNet.countdown = 2.2;
+      startPlay('vs');
+      showToast('3 - 2 - 1 - VS WAR!', 1500);
+    }
+
+    function startPlay(mode) {
+      sfx.init(); sfx.click();
+      state.mode = mode;
+      state.prevMode = mode;
+      state.sector = 1;
+      state.sectorTimer = 0;
+      state.bossSpawned = false;
+      state.spawnTimer = 0.55;
+      state.score = 0;
+      state.runCoins = 0;
+      state.runGems = 0;
+      state.shake = 0;
+      state.boss = null;
+      state.bullets = [];
+      state.enemies = [];
+      state.powerups = [];
+      state.particles = [];
+      state.popups = [];
+
+      const pl = PLANES[save.selectedPlane] || PLANES.viper;
+      const upg = save.upgrades[pl.id];
+      const maxHp = pl.hp + (upg.armor - 1) * 28;
+      state.player = {
+        pl, upg,
+        x: mode === 'vs' ? viewW * 0.25 : viewW * 0.5,
+        y: viewH * 0.78,
+        hp: maxHp, maxHp,
+        shield: 35,
+        bombs: 3,
+        weaponLv: 1,
+        fireCd: 0,
+        invuln: 0.7
+      };
+      state.rivalX = viewW * 0.75;
+      state.rivalDir = 1;
+      state.rivalFire = 0.5;
+
+      hideScreens();
+      $('bossBanner').classList.add('hidden');
+      $('touchControls').classList.remove('hidden');
+      $('btnEndRematch').classList.toggle('hidden', mode !== 'vs');
+      syncHud();
+      showToast(`${t('sector')} ∞ • ${t('biomeNames')[0]}`);
+    }
+
+    function syncHud() {
+      const p = state.player;
+      if (!p) return;
+      $('hudScore').textContent = state.score;
+      const biomeLabel = t('biomeNames')[(state.sector - 1) % BIOMES.length];
+      $('hudSector').textContent = `∞ ${biomeLabel.split(' ')[0]}`;
+      $('hudHpBar').style.width = `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`;
+      $('hudShieldBar').style.width = `${Math.max(0, Math.min(100, (p.shield / 60) * 100))}%`;
+      $('hudBombCount').textContent = p.bombs;
+    }
+
+    function spawnBoom(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 40 + Math.random() * 210;
+        state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 4.5, life: 0.25 + Math.random() * 0.35, color });
+      }
+    }
+
+    function triggerBomb() {
+      const p = state.player;
+      if (!p || (state.mode !== 'infinity' && state.mode !== 'vs') || p.bombs <= 0) return;
+      p.bombs--;
+      state.shake = 18;
+      sfx.explosion(true);
+      state.bullets = state.bullets.filter(b => b.owner !== 'enemy');
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        spawnBoom(e.x, e.y, 14, '#fb923c');
+        state.score += e.score;
+        state.runCoins += e.coins;
+        state.enemies.splice(i, 1);
+      }
+      if (state.boss) { state.boss.hp -= 240; state.boss.hitFlash = 1; }
+      syncHud();
+    }
+
+    function killEnemy(idx) {
+      const e = state.enemies[idx];
+      spawnBoom(e.x, e.y, 15, e.kind === 'drone' ? '#38bdf8' : '#f97316');
+      sfx.explosion(false);
+      state.score += e.score;
+      state.runCoins += e.coins;
+      state.popups.push({ x: e.x, y: e.y, text: `+${e.coins}🪙`, life: 0.7 });
+      if (Math.random() < 0.22) {
+        const kinds = ['W', 'S', 'H', 'B'];
+        state.powerups.push({ x: e.x, y: e.y, vy: 115, kind: kinds[Math.floor(Math.random() * kinds.length)] });
+      }
+      state.enemies.splice(idx, 1);
+    }
+
+    function spawnBoss() {
+      const bio = BIOMES[(state.sector - 1) % BIOMES.length];
+      const maxHp = Math.round((560 + (state.sector - 1) * 260) * (state.mode === 'vs' ? 0.65 : 1));
+      const maxW = state.mode === 'vs' ? Math.max(120, viewW * 0.42) : Math.min(240, viewW * 0.72);
+      state.boss = {
+        kind: bio.bossKind,
+        x: state.mode === 'vs' ? viewW * 0.25 : viewW * 0.5,
+        y: -70,
+        targetY: 112,
+        w: maxW, h: 74,
+        vx: 72 + Math.min(60, state.sector * 6),
+        hp: maxHp, maxHp,
+        hitFlash: 0,
+        phaseAngle: 0,
+        fireTimer: 1.0
+      };
+      sfx.siren();
+      $('bossBannerTitle').textContent = `${t('bossWarning')} ${t('bossNames')[(state.sector - 1) % 4]}`;
+      $('bossBanner').classList.remove('hidden');
+    }
+
+    function endGame(victory = false) {
+      state.mode = 'ended';
+      save.coins += state.runCoins;
+      save.gems += state.runGems;
+      persist();
+      $('bossBanner').classList.add('hidden');
+      $('touchControls').classList.add('hidden');
+      $('endBadge').textContent = state.mode === 'vs' ? `${t('vsMode')} • ${vsNet.code || 'DEMO'}` : `${t('sector')} ∞`;
+      $('endTitle').textContent = victory ? 'VICTORY!' : t('gameOver');
+      $('endTitle').className = `font-arcade text-3xl font-bold mb-4 ${victory ? 'text-emerald-400' : 'text-rose-400'}`;
+      $('endScore').textContent = state.score;
+      $('endCoins').textContent = '+' + state.runCoins;
+      $('endGems').textContent = '+' + state.runGems;
+      $('endScreen').classList.remove('hidden');
+    }
+
+    function exitSession() {
+      sendVs({ type: 'leave' });
+      if (state.runCoins || state.runGems) {
+        save.coins += state.runCoins;
+        save.gems += state.runGems;
+        persist();
+      }
+      state.mode = 'exited';
+      $('bossBanner').classList.add('hidden');
+      $('touchControls').classList.add('hidden');
+      hideScreens();
+      applyTranslations();
+      $('exitScreen').classList.remove('hidden');
+    }
+
+    function update(dt) {
+      state.time += dt;
+      state.scrollY += (state.mode === 'infinity' || state.mode === 'vs' ? 140 : 62) * dt;
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 36);
+      if (state.mode !== 'infinity' && state.mode !== 'vs') return;
+
+      const p = state.player;
+      const isVs = state.mode === 'vs';
+      const minX = 24;
+      const maxX = isVs ? viewW * 0.5 - 20 : viewW - 24;
+
+      let dx = 0, dy = 0;
+      if (state.keys['ArrowLeft'] || state.keys['KeyA']) dx -= 1;
+      if (state.keys['ArrowRight'] || state.keys['KeyD']) dx += 1;
+      if (state.keys['ArrowUp'] || state.keys['KeyW']) dy -= 1;
+      if (state.keys['ArrowDown'] || state.keys['KeyS']) dy += 1;
+      if (dx && dy) { dx *= 0.707; dy *= 0.707; }
+      p.x = Math.max(minX, Math.min(maxX, p.x + dx * p.pl.speed * dt));
+      p.y = Math.max(60, Math.min(viewH - 36, p.y + dy * p.pl.speed * dt));
+      if (p.invuln > 0) p.invuln -= dt;
+
+      // Auto-fire or hold FIRE button
+      p.fireCd -= dt;
+      if (p.fireCd <= 0) {
+        const rateBoost = 1 - (p.upg.fireRate - 1) * 0.08;
+        p.fireCd = Math.max(0.06, p.pl.fireRate * rateBoost);
+        const dmg = 11 + (p.upg.weapon - 1) * 4 + (p.weaponLv - 1) * 3;
+        const vy = -650;
+        if (p.pl.mode === 'spread' || p.weaponLv >= 3) {
+          [-0.14, 0, 0.14].forEach(ang => state.bullets.push({ owner: 'player', x: p.x, y: p.y - 22, vx: Math.sin(ang) * 650, vy: Math.cos(ang) * vy, dmg, c: '#fde047', r: 4 }));
+        } else {
+          state.bullets.push({ owner: 'player', x: p.x - 11, y: p.y - 18, vx: 0, vy, dmg, c: '#38bdf8', r: 3.6 });
+          state.bullets.push({ owner: 'player', x: p.x + 11, y: p.y - 18, vx: 0, vy, dmg, c: '#38bdf8', r: 3.6 });
+        }
+        for (let w = 0; w < p.upg.wingman; w++) {
+          state.bullets.push({ owner: 'player', x: p.x + (w === 0 ? -36 : 36), y: p.y - 8, vx: 0, vy, dmg: Math.round(dmg * 0.65), c: '#34d399', r: 3 });
+        }
+        if (isVs && vsNet.connected) sendVs({ type: 'fire', x: p.x, vx: 0, vy });
+        sfx.shoot();
+      }
+
+      // Sector timer -> Boss
+      if (!state.boss && !state.bossSpawned) {
+        state.sectorTimer += dt;
+        if (state.sectorTimer >= 16) { state.bossSpawned = true; spawnBoss(); }
+      }
+
+      // VS Rival sync/bot
+      if (isVs) {
+        if (vsNet.countdown > 0) vsNet.countdown = Math.max(0, vsNet.countdown - dt);
+        if (vsNet.botEnabled || !vsNet.connected) {
+          state.rivalX += state.rivalDir * 135 * dt;
+          if (state.rivalX < viewW * 0.5 + 28 || state.rivalX > viewW - 28) state.rivalDir *= -1;
+          state.rivalFire -= dt;
+          if (state.rivalFire <= 0) {
+            state.rivalFire = 0.55;
+            state.bullets.push({ owner: 'rival', x: state.rivalX, y: viewH * 0.72, vx: 0, vy: -420, dmg: 8, c: '#38bdf8', r: 4 });
+          }
+        } else {
+          state.rivalX = vsNet.rival.x * viewW;
+        }
+        vsNet.syncTimer -= dt;
+        if (vsNet.syncTimer <= 0) {
+          vsNet.syncTimer = 0.08;
+          sendVs({ type: 'state', nx: p.x / viewW, ny: p.y / viewH, hp: p.hp, maxHp: p.maxHp, score: state.score, alive: p.hp > 0 });
+          if (performance.now() - vsNet.lastPingSent > 1800) {
+            vsNet.lastPingSent = performance.now();
+            sendVs({ type: 'ping', t0: vsNet.lastPingSent });
+          }
+        }
+      }
+
+      // Attackers
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0 && !state.boss) {
+        state.spawnTimer = Math.max(0.45, 1.1 - Math.min(0.6, (state.sector - 1) * 0.07));
+        const ex = minX + 20 + Math.random() * Math.max(40, maxX - minX - 40);
+        const r = Math.random();
+        const kind = r < 0.35 ? 'interceptor' : r < 0.65 ? 'raider' : r < 0.88 ? 'bomber' : 'drone';
+        const scale = 1 + (state.sector - 1) * 0.22;
+        const cfg = {
+          interceptor: { w: 38, h: 36, hp: Math.round(28 * scale), vy: 140 + state.sector * 8, score: 120, coins: 12 },
+          raider:      { w: 46, h: 40, hp: Math.round(42 * scale), vy: 112 + state.sector * 7, score: 160, coins: 16 },
+          bomber:      { w: 54, h: 44, hp: Math.round(66 * scale), vy: 86 + state.sector * 5, score: 220, coins: 22 },
+          drone:       { w: 36, h: 34, hp: Math.round(34 * scale), vy: 158 + state.sector * 9, score: 140, coins: 14 }
+        }[kind];
+        state.enemies.push({ kind, x: ex, y: -40, w: cfg.w, h: cfg.h, vx: (Math.random() - 0.5) * 90, vy: cfg.vy, hp: cfg.hp, hitFlash: 0, propPhase: Math.random() * 6, fire: 1.5, score: cfg.score, coins: cfg.coins });
+      }
+
+      // Boss
+      if (state.boss) {
+        const b = state.boss;
+        if (b.y < b.targetY) b.y += 65 * dt;
+        b.x += b.vx * dt;
+        if (b.x < minX + b.w * 0.5 || b.x > maxX - b.w * 0.5) b.vx *= -1;
+        b.phaseAngle += dt * 2.2;
+        if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 6);
+        b.fireTimer -= dt;
+        if (b.fireTimer <= 0) {
+          b.fireTimer = Math.max(0.55, 1.05 - Math.min(0.45, state.sector * 0.05));
+          const count = Math.min(9, 4 + state.sector);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.PI * 0.25 + (i / Math.max(1, count - 1)) * Math.PI * 0.5;
+            const spd = 210 + Math.min(120, state.sector * 14);
+            state.bullets.push({ owner: 'enemy', x: b.x, y: b.y + 26, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, dmg: 12, c: '#fb7185', r: 5 });
+          }
+        }
+        const pct = Math.max(0, Math.round((b.hp / b.maxHp) * 100));
+        $('bossBannerBar').style.width = pct + '%';
+        $('bossBannerHpText').textContent = pct + '%';
+        if (b.hp <= 0) {
+          spawnBoom(b.x, b.y, 68, '#fde047');
+          sfx.explosion(true); sfx.powerup();
+          state.score += 1200 * state.sector;
+          state.runCoins += 140; state.runGems += 4;
+          p.hp = Math.min(p.maxHp, p.hp + 30);
+          state.boss = null; state.bossSpawned = false; state.sectorTimer = 0; state.sector += 1;
+          $('bossBanner').classList.add('hidden');
+          showToast(`${t('sector')} ∞ • ${t('biomeNames')[(state.sector - 1) % BIOMES.length]}`, 2000);
+        }
+      }
+
+      // Enemies
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        e.x += e.vx * dt; e.y += e.vy * dt; e.propPhase += dt * 36;
+        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 7);
+        if (e.x < minX + 12 || e.x > maxX - 12) e.vx *= -1;
+        e.fire -= dt;
+        if (e.fire <= 0 && e.y > 20 && e.y < viewH * 0.65) {
+          e.fire = 1.9;
+          state.bullets.push({ owner: 'enemy', x: e.x, y: e.y + 18, vx: 0, vy: 225, dmg: 10, c: '#f43f5e', r: 4 });
+        }
+        if (e.y > viewH + 50) state.enemies.splice(i, 1);
+      }
+
+      // Bullets
+      for (let i = state.bullets.length - 1; i >= 0; i--) {
+        const b = state.bullets[i];
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.y < -30 || b.y > viewH + 30) { state.bullets.splice(i, 1); continue; }
+        if (b.owner === 'player') {
+          let hit = false;
+          for (let j = state.enemies.length - 1; j >= 0; j--) {
+            const e = state.enemies[j];
+            if (Math.abs(b.x - e.x) < e.w * 0.56 && Math.abs(b.y - e.y) < e.h * 0.56) {
+              e.hp -= b.dmg; e.hitFlash = 1; hit = true;
+              if (e.hp <= 0) killEnemy(j);
+              break;
+            }
+          }
+          if (!hit && state.boss && Math.abs(b.x - state.boss.x) < state.boss.w * 0.48 && Math.abs(b.y - state.boss.y) < state.boss.h * 0.48) {
+            state.boss.hp -= b.dmg; state.boss.hitFlash = 1; hit = true;
+          }
+          if (hit) state.bullets.splice(i, 1);
+        } else if (b.owner === 'enemy' && p.invuln <= 0 && Math.hypot(b.x - p.x, b.y - p.y) < 22) {
+          if (p.shield > 0) p.shield = Math.max(0, p.shield - b.dmg);
+          else { p.hp -= b.dmg; state.shake = 10; }
+          p.invuln = 0.42;
+          state.bullets.splice(i, 1);
+          if (p.hp <= 0) { if (isVs) sendVs({ type: 'ko' }); return endGame(false); }
+        }
+      }
+
+      // Powerups
+      for (let i = state.powerups.length - 1; i >= 0; i--) {
+        const pu = state.powerups[i];
+        pu.y += pu.vy * dt;
+        if (Math.hypot(pu.x - p.x, pu.y - p.y) < 30) {
+          sfx.powerup();
+          if (pu.kind === 'W') p.weaponLv = Math.min(4, p.weaponLv + 1);
+          else if (pu.kind === 'S') p.shield = 60;
+          else if (pu.kind === 'H') p.hp = Math.min(p.maxHp, p.hp + 40);
+          else if (pu.kind === 'B') p.bombs++;
+          state.powerups.splice(i, 1);
+        } else if (pu.y > viewH + 30) state.powerups.splice(i, 1);
+      }
+
+      // FX
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        state.popups[i].y -= 30 * dt; state.popups[i].life -= dt;
+        if (state.popups[i].life <= 0) state.popups.splice(i, 1);
+      }
+
+      syncHud();
+    }
+
+    // =========================================================================
+    // 8. RENDERING (DEEP-OCEAN RADAR GRID + SKINS)
+    // =========================================================================
+    function drawPlane(x, y, color, accent, scale = 1, bank = 0, planeId = 'viper') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * (1 - Math.abs(bank) * 0.14), scale);
+      ctx.rotate(bank * 0.18);
+
+      const flame = 10 + Math.sin(state.time * 46) * 5;
+      const fg = ctx.createLinearGradient(0, 16, 0, 18 + flame);
+      fg.addColorStop(0, '#fff'); fg.addColorStop(0.35, '#38bdf8'); fg.addColorStop(1, 'rgba(59,130,246,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(-10, 16); ctx.lineTo(-6, 16 + flame); ctx.lineTo(-3, 16);
+      ctx.moveTo(3, 16); ctx.lineTo(6, 16 + flame); ctx.lineTo(10, 16);
+      ctx.fill();
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(0, -14); ctx.lineTo(32, 10); ctx.lineTo(28, 17); ctx.lineTo(9, 13);
+      ctx.lineTo(11, 24); ctx.lineTo(-11, 24); ctx.lineTo(-9, 13); ctx.lineTo(-28, 17); ctx.lineTo(-32, 10);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      if (planeId === 'sbx') {
+        ctx.moveTo(0, -28); ctx.lineTo(14, -6); ctx.lineTo(27, 8); ctx.lineTo(14, 14); ctx.lineTo(10, 25);
+        ctx.lineTo(0, 20); ctx.lineTo(-10, 25); ctx.lineTo(-14, 14); ctx.lineTo(-27, 8); ctx.lineTo(-14, -6);
+      } else {
+        ctx.moveTo(0, -25); ctx.lineTo(10, -7); ctx.lineTo(25, 8); ctx.lineTo(8, 11); ctx.lineTo(7, 23);
+        ctx.lineTo(-7, 23); ctx.lineTo(-8, 11); ctx.lineTo(-25, 8); ctx.lineTo(-10, -7);
+      }
+      ctx.closePath(); ctx.fill();
+
+      const strobe = Math.sin(state.time * 18) > 0;
+      ctx.fillStyle = strobe ? '#ef4444' : '#7f1d1d';
+      ctx.beginPath(); ctx.arc(-28, 12, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = strobe ? '#22c55e' : '#14532d';
+      ctx.beginPath(); ctx.arc(28, 12, 2.6, 0, Math.PI * 2); ctx.fill();
+
+      const cg = ctx.createLinearGradient(0, -14, 0, 8);
+      cg.addColorStop(0, '#e0f2fe'); cg.addColorStop(0.55, '#0284c7'); cg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(0, -3, 4.6, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEnemySkin(e) {
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      const flash = e.hitFlash > 0.15;
+      const hull = flash ? '#fff' : (e.kind === 'bomber' ? '#7f1d1d' : e.kind === 'raider' ? '#991b1b' : e.kind === 'drone' ? '#334155' : '#b91c1c');
+      const trim = flash ? '#fef08a' : (e.kind === 'bomber' ? '#f59e0b' : e.kind === 'raider' ? '#fb923c' : e.kind === 'drone' ? '#38bdf8' : '#fca5a5');
+      ctx.fillStyle = trim;
+      ctx.beginPath();
+      ctx.moveTo(0, 20); ctx.lineTo(25, -6); ctx.lineTo(15, -16); ctx.lineTo(0, -11); ctx.lineTo(-15, -16); ctx.lineTo(-25, -6);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = hull;
+      ctx.beginPath();
+      ctx.moveTo(0, 23); ctx.lineTo(8, 2); ctx.lineTo(6, -18); ctx.lineTo(-6, -18); ctx.lineTo(-8, 2);
+      ctx.closePath(); ctx.fill();
+      if (e.kind === 'raider' || e.kind === 'bomber') {
+        const span = 12 * Math.abs(Math.cos(e.propPhase));
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-13 - span, 14); ctx.lineTo(-13 + span, 14); ctx.moveTo(13 - span, 14); ctx.lineTo(13 + span, 14); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBossSkin(b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      const flash = b.hitFlash > 0.15;
+      const w = b.w * 0.5, h = b.h * 0.5;
+      ctx.fillStyle = flash ? '#fff' : (b.kind === 'citadel' ? '#4c1d95' : b.kind === 'dreadnought' ? '#7c2d12' : '#334155');
+      ctx.beginPath();
+      ctx.moveTo(0, h + 16); ctx.lineTo(w * 1.15, -h * 0.25); ctx.lineTo(w * 0.85, -h); ctx.lineTo(-w * 0.85, -h); ctx.lineTo(-w * 1.15, -h * 0.25);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = flash ? '#fef08a' : '#f59e0b'; ctx.lineWidth = 3; ctx.stroke();
+      [-w * 0.65, w * 0.65].forEach(tx => {
+        ctx.save(); ctx.translate(tx, 2); ctx.rotate(b.phaseAngle);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(-5, -16, 10, 22);
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      const pulse = 14 + Math.sin(state.time * 9) * 3;
+      const cg = ctx.createRadialGradient(0, -4, 2, 0, -4, pulse);
+      cg.addColorStop(0, '#fff'); cg.addColorStop(0.45, '#f43f5e'); cg.addColorStop(1, 'rgba(244,63,94,0)');
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, -4, pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+
+      const bio = BIOMES[(state.sector - 1) % BIOMES.length];
+      const g = ctx.createLinearGradient(0, 0, 0, viewH);
+      g.addColorStop(0, bio.top); g.addColorStop(1, bio.bot);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
+
+      // Deep-ocean radar grid stripes
+      ctx.strokeStyle = bio.stripe; ctx.lineWidth = 2;
+      const off = state.scrollY % 52;
+      for (let y = off - 52; y < viewH + 52; y += 52) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(viewW, y); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(56,189,248,0.06)'; ctx.lineWidth = 1;
+      for (let x = 0; x < viewW; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, viewH); ctx.stroke();
+      }
+
+      if (state.mode === 'vs') {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(viewW * 0.5, 0); ctx.lineTo(viewW * 0.5, viewH); ctx.stroke();
+        drawPlane(state.rivalX, viewH * 0.78, '#0284c7', '#fde047', 0.9, Math.sin(state.time * 2.5) * 0.6, 'phantom');
+      }
+
+      if (state.boss) drawBossSkin(state.boss);
+      state.enemies.forEach(drawEnemySkin);
+
+      state.powerups.forEach(pu => {
+        ctx.fillStyle = pu.kind === 'H' ? '#22c55e' : pu.kind === 'S' ? '#38bdf8' : '#facc15';
+        ctx.beginPath(); ctx.arc(pu.x, pu.y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(pu.kind, pu.x, pu.y + 1);
+      });
+
+      state.bullets.forEach(b => {
+        ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      if (state.player && (state.mode === 'infinity' || state.mode === 'vs' || state.mode === 'paused')) {
+        const p = state.player;
+        const bank = (state.keys['ArrowRight'] || state.keys['KeyD'] ? 1 : 0) - (state.keys['ArrowLeft'] || state.keys['KeyA'] ? 1 : 0);
+        drawPlane(p.x, p.y, p.pl.color, p.pl.accent, 1, bank, p.pl.id);
+        for (let w = 0; w < p.upg.wingman; w++) drawPlane(p.x + (w === 0 ? -36 : 36), p.y + 8, '#10b981', '#ecfdf5', 0.55, bank, 'viper');
+        if (p.shield > 0) {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (state.mode === 'menu') {
+        // Live idle showcase aircraft over radar grid
+        drawPlane(viewW * 0.5, viewH * 0.72 + Math.sin(state.time * 2.2) * 8, PLANES[save.selectedPlane].color, PLANES[save.selectedPlane].accent, 1.15, Math.sin(state.time * 1.4) * 0.35, save.selectedPlane);
+      }
+
+      state.particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / 0.45);
+        ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      state.popups.forEach(pop => {
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px Chakra Petch'; ctx.textAlign = 'center';
+        ctx.fillText(pop.text, pop.x, pop.y);
+      });
+
+      // Subtle SB_Sky War-2 radar watermark
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.font = '700 10px Chakra Petch';
+      ctx.textAlign = 'left';
+      ctx.fillText('SB_Sky War-2', 10, viewH - 10);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. CONTROLS & BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('keydown', e => {
+      state.keys[e.code] = true;
+      if (e.code === 'Space' || e.code === 'KeyB') triggerBomb();
+      if (e.code === 'KeyP') {
+        if (state.mode === 'infinity' || state.mode === 'vs') { state.mode = 'paused'; $('pauseScreen').classList.remove('hidden'); }
+        else if (state.mode === 'paused') { state.mode = state.prevMode; $('pauseScreen').classList.add('hidden'); }
+      }
+    });
+    window.addEventListener('keyup', e => { state.keys[e.code] = false; });
+
+    canvas.addEventListener('pointerdown', () => {
+      if (state.mode === 'infinity' || state.mode === 'vs') state.dragActive = true;
+    });
+    window.addEventListener('pointerup', () => { state.dragActive = false; });
+    canvas.addEventListener('pointermove', e => {
+      if (!state.dragActive || !state.player || (state.mode !== 'infinity' && state.mode !== 'vs')) return;
+      const r = canvas.getBoundingClientRect();
+      const maxX = state.mode === 'vs' ? viewW * 0.5 - 20 : viewW - 24;
+      state.player.x = Math.max(24, Math.min(maxX, e.clientX - r.left));
+      state.player.y = Math.max(60, Math.min(viewH - 36, e.clientY - r.top - 24));
+    });
+
+    $('btnTouchBomb').addEventListener('click', triggerBomb);
+    $('btnTouchFire').addEventListener('click', () => { if (state.player) state.player.fireCd = 0; });
+
+    $('btnCountryContinue').addEventListener('click', () => {
+      if (!currentCountry) currentCountry = COUNTRIES.find(c => c.id === 'en');
+      openMenu();
+    });
+    $('btnChangeCountry').addEventListener('click', () => { sfx.click(); hideScreens(); renderCountryGrid(); $('countryScreen').classList.remove('hidden'); });
+    $('btnSettingsCountry').addEventListener('click', () => { sfx.click(); hideScreens(); renderCountryGrid(); $('countryScreen').classList.remove('hidden'); });
+    $('btnCampaign').addEventListener('click', () => startPlay('infinity'));
+    $('btnVsMode').addEventListener('click', openVsLobby);
+    $('btnVsBack').addEventListener('click', openMenu);
+    $('btnHostRoom').addEventListener('click', () => { sfx.powerup(); bindRoom(genCode(), 'host'); });
+    $('btnJoinRoom').addEventListener('click', () => {
+      const code = ($('vsJoinInput').value || '').trim().toUpperCase();
+      if (code.length < 4) { showToast('Enter 4-6 char Team Code'); return; }
+      sfx.powerup(); bindRoom(code, 'guest');
+    });
+    $('btnCopyCode').addEventListener('click', () => {
+      if (!vsNet.code) return;
+      try { navigator.clipboard?.writeText(vsNet.code); } catch {}
+      showToast(`Copied: ${vsNet.code}`);
+    });
+    $('btnCopyLink').addEventListener('click', () => {
+      if (!vsNet.code) return;
+      try { navigator.clipboard?.writeText(`${location.origin}${location.pathname}#vs=${vsNet.code}`); } catch {}
+      showToast('Team link copied');
+    });
+    $('btnToggleBot').addEventListener('click', () => { vsNet.botEnabled = !vsNet.botEnabled; updateVsLobbyUi(); });
+    $('btnStartVsMatch').addEventListener('click', () => { sendVs({ type: 'start' }); launchVsNow(); });
+    $('btnRtcOffer').addEventListener('click', async () => {
+      const pc = setupRtc(true); if (!pc) return;
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+      $('vsSignalBox').value = btoa(JSON.stringify(pc.localDescription));
+      showToast('Offer ready');
+    });
+    $('btnRtcApply').addEventListener('click', async () => {
+      try {
+        const desc = JSON.parse(atob(($('vsSignalBox').value || '').trim()));
+        const pc = vsNet.pc || setupRtc(desc.type !== 'offer'); if (!pc) return;
+        await pc.setRemoteDescription(desc);
+        if (desc.type === 'offer') {
+          const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+          $('vsSignalBox').value = btoa(JSON.stringify(pc.localDescription));
+          showToast('Answer ready');
+        } else showToast('Signal applied');
+      } catch { showToast('Invalid signal'); }
+    });
+    $('btnEndRematch').addEventListener('click', () => { sendVs({ type: 'start' }); launchVsNow(); });
+    $('btnHangar').addEventListener('click', () => { sfx.click(); hideScreens(); renderHangar(); $('hangarScreen').classList.remove('hidden'); });
+    $('btnHangarBack').addEventListener('click', openMenu);
+    $('btnHangarPlay').addEventListener('click', () => startPlay('infinity'));
+    $('btnSettings').addEventListener('click', () => { sfx.click(); hideScreens(); applyTranslations(); $('settingsScreen').classList.remove('hidden'); });
+    $('btnSettingsClose').addEventListener('click', openMenu);
+    $('hudBombBtn').addEventListener('click', triggerBomb);
+    $('hudPauseBtn').addEventListener('click', () => {
+      if (state.mode === 'infinity' || state.mode === 'vs') { state.mode = 'paused'; $('touchControls').classList.add('hidden'); $('pauseScreen').classList.remove('hidden'); }
+    });
+    $('btnResume').addEventListener('click', () => { state.mode = state.prevMode; $('pauseScreen').classList.add('hidden'); $('touchControls').classList.remove('hidden'); });
+    $('btnRestart').addEventListener('click', () => startPlay(state.prevMode));
+    $('btnPauseMenu').addEventListener('click', openMenu);
+    $('btnPauseExit').addEventListener('click', exitSession);
+    $('hudExitBtn').addEventListener('click', exitSession);
+    $('menuExitBtn').addEventListener('click', exitSession);
+    $('btnEndRestart').addEventListener('click', () => startPlay(state.prevMode));
+    $('btnEndHangar').addEventListener('click', () => { hideScreens(); renderHangar(); $('hangarScreen').classList.remove('hidden'); });
+    $('btnEndMenu').addEventListener('click', openMenu);
+    $('btnEndExit').addEventListener('click', exitSession);
+    $('btnExitReenter').addEventListener('click', () => startPlay('infinity'));
+    $('btnExitCountry').addEventListener('click', () => { hideScreens(); renderCountryGrid(); $('countryScreen').classList.remove('hidden'); });
+
+    const toggleAudio = () => {
+      const on = sfx.toggle();
+      $('hudSoundBtn').textContent = on ? '🔊' : '🔇';
+      applyTranslations();
+    };
+    $('hudSoundBtn').addEventListener('click', toggleAudio);
+    $('btnSettingsSound').addEventListener('click', toggleAudio);
+
+    // Boot directly into English 19-country selector layered over the live radar frame
+    applyTranslations();
+    renderCountryGrid();
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      last = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
