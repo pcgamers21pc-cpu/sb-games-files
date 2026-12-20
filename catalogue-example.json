@@ -1,11 +1,11 @@
 {
   "games": [
     {
-      "title": "My HTML5 Game",
+      "title": "SB_Sky war-2",
       "category": "Action",
       "version": "1.0",
       "description": "A short description of your game.",
-      "play": "games/my-game/index.html"
+      "play": "SB Sky War2(1).html"
     }
   ]
 }
