@@ -9,3 +9,14 @@
     }
   ]
 }
+{
+  "games": [
+    {
+      "title": "SB Underwater War2(1).html",
+      "category": "Action",
+      "version": "1.0",
+      "description": "A short description of your game.",
+      "play": "SB Underwater War2(1).html"
+    }
+  ]
+}
